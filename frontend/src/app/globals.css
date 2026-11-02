@@ -1,0 +1,500 @@
+/* ============================================================
+   Tokens — warm instrument paper (light) / graphite (dark).
+   Oxide-red trace ink is the one committed color; amber is reserved
+   for the now-line alone. Every color is declared on :root or inside
+   a prefers-color-scheme block — never only inside a selector.
+   ============================================================ */
+:root {
+  --paper: #f2ecdd;
+  --paper-raised: #e9e1cb;
+  --ink: #211d16;
+  --ink-dim: #6e6350;
+  --hairline: #c9bd9d;
+  --grid-major: #7d735e;
+  --grid-minor: #d9d0b8;
+  --trace: #a8422a;
+  --trace-strong: #8f3620;
+  --amber: #8a5507;
+  --focus: #8a5507;
+
+  --font-display: "Arial Narrow", "Roboto Condensed", Arial, sans-serif;
+  --font-mono: Consolas, "Liberation Mono", monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #1c1a16;
+    --paper-raised: #242119;
+    --ink: #e9e2d1;
+    --ink-dim: #a89d87;
+    --hairline: #454136;
+    --grid-major: #716b5b;
+    --grid-minor: #322f26;
+    --trace: #e2683f;
+    --trace-strong: #f0805a;
+    --amber: #e0a531;
+    --focus: #e0a531;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  color-scheme: light dark;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-display), ui-sans-serif, system-ui, sans-serif;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Browser surfaces we didn't draw, themed to the same world. */
+::selection {
+  background: var(--trace);
+  color: var(--paper);
+}
+
+* {
+  caret-color: var(--trace);
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+  border-radius: 1px;
+}
+
+html {
+  scrollbar-color: var(--grid-major) transparent;
+  scrollbar-width: thin;
+}
+
+::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--grid-major);
+  border-radius: 0;
+  border: 3px solid var(--paper);
+}
+
+a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--hairline);
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+
+a:hover {
+  color: var(--trace);
+  text-decoration-color: var(--trace);
+}
+
+main {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 48px 24px 96px;
+}
+
+.crumb {
+  margin: 0 0 20px;
+}
+
+.crumb a {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  color: var(--ink-dim);
+  text-decoration: none;
+}
+
+.crumb a:hover {
+  color: var(--trace);
+}
+
+h1 {
+  font-family: var(--font-display), ui-sans-serif, system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 34px;
+  letter-spacing: -0.005em;
+  margin: 0 0 6px;
+  text-transform: none;
+}
+
+h1.mono {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 26px;
+  letter-spacing: -0.01em;
+}
+
+.lede {
+  color: var(--ink-dim);
+  font-size: 15px;
+  font-weight: 500;
+  margin: 0 0 40px;
+  max-width: 60ch;
+}
+
+.lede a {
+  color: var(--trace);
+  text-decoration-color: var(--trace);
+}
+
+code,
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+h2 {
+  font-family: var(--font-display), ui-sans-serif, system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--ink-dim);
+  margin: 56px 0 14px;
+}
+
+/* ============================================================
+   Strip chart — the instrument itself. Same component, three
+   levels: index (lanes = repos), project (lane = this repo, ticks
+   = PRs), PR detail (lane = this PR, ticks = its reviews).
+   ============================================================ */
+.chart {
+  margin: 0 0 8px;
+}
+
+.chart-head {
+  display: flex;
+  justify-content: flex-end;
+  padding-right: 1px;
+  margin-bottom: 14px;
+}
+
+.lanes {
+  display: grid;
+  grid-template-columns: 172px 1fr;
+  column-gap: 20px;
+  row-gap: 34px;
+  position: relative;
+}
+
+.chart-head .mono {
+  font-size: 12px;
+  color: var(--amber);
+  letter-spacing: 0.02em;
+}
+
+.lane {
+  display: contents;
+}
+
+.lane-label {
+  grid-column: 1;
+  align-self: end;
+  padding-bottom: 10px;
+}
+
+.lane-name {
+  font-size: 15px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.lane-sub {
+  font-size: 11px;
+  color: var(--ink-dim);
+  margin-top: 3px;
+  letter-spacing: 0.01em;
+}
+
+.lane-plot {
+  grid-column: 2;
+  position: relative;
+  height: 72px;
+  border-bottom: 1px solid var(--grid-major);
+  background-image: repeating-linear-gradient(
+      90deg,
+      var(--grid-major),
+      var(--grid-major) 1px,
+      transparent 1px,
+      transparent var(--major)
+    ),
+    repeating-linear-gradient(90deg, var(--grid-minor), var(--grid-minor) 1px, transparent 1px, transparent var(--minor));
+}
+
+.lane-empty {
+  position: absolute;
+  left: 0;
+  bottom: 8px;
+  font-size: 12px;
+  color: var(--ink-dim);
+  font-style: normal;
+}
+
+.tick {
+  position: absolute;
+  bottom: 0;
+  transform: translateX(-50%);
+  display: block;
+  line-height: 0;
+  text-decoration: none;
+}
+
+.tick-line {
+  stroke: var(--trace);
+  stroke-linecap: round;
+}
+
+.tick-dot {
+  fill: var(--paper);
+  stroke: var(--trace);
+  stroke-width: 1.5px;
+}
+
+.tick-dot-filled {
+  fill: var(--trace);
+}
+
+.tick:hover .tick-line,
+.tick:focus-visible .tick-line {
+  stroke: var(--trace-strong);
+}
+
+.tick:focus-visible {
+  outline: none;
+}
+
+.tick:focus-visible .tick-dot {
+  stroke: var(--focus);
+  stroke-width: 2px;
+}
+
+.now-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  width: 1px;
+  background: var(--amber);
+  transform-origin: top;
+  animation: now-in 640ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes now-in {
+  from {
+    opacity: 0.5;
+    transform: scaleY(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .now-line {
+    animation: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .lanes {
+    grid-template-columns: 1fr;
+    row-gap: 26px;
+  }
+  .lane-label {
+    grid-column: 1;
+    padding-bottom: 4px;
+  }
+  .lane-plot {
+    grid-column: 1;
+    height: 56px;
+  }
+}
+
+/* ============================================================
+   Reading lists — dense tables, hairline rules only. No cards.
+   ============================================================ */
+.table-wrap {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  min-width: 560px;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+th {
+  text-align: left;
+  font-family: var(--font-display), ui-sans-serif, system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+  padding: 8px 14px 8px 0;
+  border-bottom: 1px solid var(--grid-major);
+  white-space: nowrap;
+}
+
+td {
+  padding: 12px 14px 12px 0;
+  border-bottom: 1px solid var(--hairline);
+  vertical-align: top;
+  font-weight: 500;
+}
+
+td.mono,
+td .mono {
+  font-size: 13px;
+}
+
+tr:last-child td {
+  border-bottom: none;
+}
+
+tr:hover td {
+  background: var(--paper-raised);
+}
+
+.severity {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  color: var(--ink-dim);
+}
+
+.severity-CRITICAL,
+.severity-HIGH {
+  color: var(--trace);
+  font-weight: 700;
+}
+
+.loc {
+  color: var(--ink-dim);
+  white-space: nowrap;
+}
+
+.rationale {
+  color: var(--ink-dim);
+  font-size: 13px;
+  margin-top: 4px;
+  font-weight: 500;
+}
+
+.empty {
+  color: var(--ink-dim);
+  padding: 28px 0 40px;
+  font-size: 14px;
+}
+
+/* ============================================================
+   Readout strip — replaces boxed meta cards on the PR page: a
+   hairline-divided row of label/value pairs, not a panel.
+   ============================================================ */
+.readout {
+  display: flex;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--grid-major);
+  border-bottom: 1px solid var(--grid-major);
+  margin: 0 0 40px;
+}
+
+.readout-item {
+  padding: 12px 22px 12px 0;
+  margin-right: 22px;
+  border-right: 1px solid var(--hairline);
+}
+
+.readout-item:last-child {
+  border-right: none;
+  margin-right: 0;
+}
+
+.readout-label {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--ink-dim);
+  margin: 0 0 5px;
+}
+
+.readout-value {
+  font-family: var(--font-mono);
+  font-size: 16px;
+  font-weight: 500;
+  margin: 0;
+  white-space: nowrap;
+}
+
+.readout-value.cost {
+  color: var(--trace);
+}
+
+/* ============================================================
+   Prose — the add-a-project guide. Body copy, never mono.
+   ============================================================ */
+.prose h2 {
+  margin-top: 40px;
+}
+
+.prose p,
+.prose ul {
+  margin: 0 0 16px;
+  font-size: 15px;
+  font-weight: 500;
+  max-width: 68ch;
+}
+
+.prose li {
+  margin: 0 0 8px;
+}
+
+.prose code {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  background: var(--paper-raised);
+  border: 1px solid var(--hairline);
+  padding: 1px 5px;
+}
+
+.prose pre {
+  background: var(--paper-raised);
+  border: 1px solid var(--hairline);
+  padding: 14px 16px;
+  margin: 0 0 16px;
+  overflow-x: auto;
+}
+
+.prose pre code {
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: 13px;
+}
