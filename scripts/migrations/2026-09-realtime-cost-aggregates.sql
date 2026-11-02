@@ -1,0 +1,23 @@
+-- Make the cost aggregates REAL-TIME so BudgetGuard cannot be outrun.
+--
+-- Both continuous aggregates were created with materialized_only = true, which
+-- means a query returns ONLY what the refresh job has already materialised and
+-- silently excludes everything newer. BudgetGuard reads today's spend from
+-- agent_health_1m, so with that setting it can only ever see spend that is at
+-- least one refresh cycle old -- and a runaway loop does its damage inside
+-- exactly that window. Verified live on 2026-09-01: four real llm.call events
+-- totalling $0.002247 existed in agent_events while the guard still read
+-- $0.000000; a manual refresh_continuous_aggregate() made them appear.
+--
+-- Worse, the dependency is on a background job that can stop without anyone
+-- noticing. This service auto-paused (Tiger free tier) and its refresh jobs
+-- last succeeded 2026-08-31 21:22 -- hours stale, still reporting "Success".
+--
+-- With materialized_only = false the view unions the materialised buckets with
+-- a real-time read of the raw hypertable, so recent events count immediately
+-- and correctness no longer depends on job health. Slightly more expensive per
+-- read; for a once-per-review budget check that is the right trade.
+--
+-- Idempotent: ALTER ... SET is safe to re-run.
+ALTER MATERIALIZED VIEW agent_health_1m SET (timescaledb.materialized_only = false);
+ALTER MATERIALIZED VIEW pr_cost_hourly  SET (timescaledb.materialized_only = false);
